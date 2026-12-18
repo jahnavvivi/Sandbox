@@ -15,4 +15,4 @@ docker run -d --rm \
 
 echo "Started $NAME; waiting for TTL expiry..."
 sleep 17
-docker ps -a --filter "name=$NAME"
+docker ps -aq --filter "name=^/${NAME}$"
