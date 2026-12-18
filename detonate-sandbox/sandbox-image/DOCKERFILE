@@ -1,0 +1,34 @@
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    DISPLAY=:99 \
+    VNC_PORT=5900 \
+    NOVNC_PORT=6080 \
+    QUARANTINE_DIR=/quarantine
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    chromium \
+    xvfb \
+    fluxbox \
+    x11vnc \
+    novnc \
+    websockify \
+    ca-certificates \
+    curl \
+    inotify-tools \
+    coreutils \
+    && rm -rf /var/lib/apt/lists/*
+
+# Non-root user for sandbox execution
+RUN useradd -m -u 10001 sandboxuser \
+    && mkdir -p /quarantine /app \
+    && chown -R sandboxuser:sandboxuser /quarantine /app
+
+COPY --chown=sandboxuser:sandboxuser entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
+USER sandboxuser
+WORKDIR /app
+
+EXPOSE 6080
+ENTRYPOINT ["/app/entrypoint.sh"]
